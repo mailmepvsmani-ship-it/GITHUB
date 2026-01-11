@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PlantPal | Smart Plant Care</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, sans-serif;
+    background:#f1f7f3;
+    text-align:center;
+}
+header{
+    background:#2e8b57;
+    color:white;
+    padding:20px;
+}
+nav{
+    background:#1f5f3f;
+    padding:10px;
+}
+nav button{
+    background:#2e8b57;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    margin:5px;
+    cursor:pointer;
+    border-radius:5px;
+}
+.section{
+    padding:20px;
+}
+.hidden{
+    display:none;
+}
+.cards{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+.card{
+    background:white;
+    padding:20px;
+    width:220px;
+    border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+input, select{
+    padding:10px;
+    width:220px;
+    margin:8px;
+}
+.plant-list{
+    margin-top:20px;
+}
+.plant-item{
+    background:white;
+    padding:15px;
+    margin:10px auto;
+    width:300px;
+    border-radius:10px;
+    box-shadow:0 4px 8px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌱 PlantPal</h1>
+    <p>Smart Plant Care Assistant</p>
+</header>
+
+<nav>
+    <button onclick="show('dashboard')">Dashboard</button>
+    <button onclick="show('add')">Add Plant</button>
+    <button onclick="show('plants')">My Plants</button>
+</nav>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section">
+    <h2>📊 Dashboard</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>Total Plants</h3>
+            <p id="totalPlants">0</p>
+        </div>
+        <div class="card">
+            <h3>Needs Water</h3>
+            <p id="needWater">0</p>
+        </div>
+    </div>
+</div>
+
+<!-- ADD PLANT -->
+<div id="add" class="section hidden">
+    <h2>➕ Add New Plant</h2>
+    <input type="text" id="plantName" placeholder="Plant name"><br>
+    <select id="sunlight">
+        <option value="Low">Low Sunlight</option>
+        <option value="Medium">Medium Sunlight</option>
+        <option value="High">High Sunlight</option>
+    </select><br>
+    <select id="water">
+        <option value="Daily">Daily Water</option>
+        <option value="Alternate Days">Alternate Days</option>
+        <option value="Weekly">Weekly</option>
+    </select><br>
+    <button onclick="addPlant()">Add Plant</button>
+</div>
+
+<!-- PLANT LIST -->
+<div id="plants" class="section hidden">
+    <h2>🌿 My Plants</h2>
+    <div class="plant-list" id="plantList"></div>
+</div>
+
+<script>
+let plants = JSON.parse(localStorage.getItem("plants")) || [];
+
+function show(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+}
+
+function addPlant(){
+    let name = document.getElementById("plantName").value;
+    let sun = document.getElementById("sunlight").value;
+    let water = document.getElementById("water").value;
+
+    if(name){
+        plants.push({
+            name:name,
+            sunlight:sun,
+            water:water,
+            status:"Healthy"
+        });
+        localStorage.setItem("plants", JSON.stringify(plants));
+        document.getElementById("plantName").value="";
+        update();
+        show('plants');
+    }
+}
+
+function update(){
+    document.getElementById("totalPlants").innerText = plants.length;
+    document.getElementById("needWater").innerText =
+        plants.filter(p=>p.water==="Daily").length;
+
+    let list = document.getElementById("plantList");
+    list.innerHTML = "";
+
+    plants.forEach(p=>{
+        let div = document.createElement("div");
+        div.className = "plant-item";
+        div.innerHTML = `
+            <h3>🌱 ${p.name}</h3>
+            <p>☀️ Sunlight: ${p.sunlight}</p>
+            <p>💧 Watering: ${p.water}</p>
+            <p>❤️ Status: ${p.status}</p>
+        `;
+        list.appendChild(div);
+    });
+}
+
+update();
+</script>
+
+</body>
+</html>
